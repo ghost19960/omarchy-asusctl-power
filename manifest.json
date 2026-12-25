@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "io.github.ghost19960.asusctl-power",
   "name": "ASUSCTL Power",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": "ghost19960",
   "license": "MIT",
   "repository": "https://github.com/ghost19960/omarchy-asusctl-power",

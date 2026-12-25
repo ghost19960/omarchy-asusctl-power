@@ -42,6 +42,7 @@ asusctl info
 - **One-shot 100% top-up** — temporarily charges to 100% once (`asusctl battery oneshot 100`) and then returns to your saved base cap; turning it off restores the base cap immediately.
 - **Cap marker on the battery bar** — a tick on the progress bar shows the active end threshold.
 - **Full built-in power panel** — battery percentage and status, rate, time to full / time left, battery size and health, 24-hour level history with AC-power strip and screen-on time, last-sleep drain and shallow-S0ix warning, and power-saver / balanced / performance profile buttons.
+  The history chart reads the hourly tallies Omarchy's built-in battery service writes to `~/.local/state/omarchy/battery/usage.json`, so the 24-hour graph and totals also work in this standalone plugin.
 - **Keyboard-first** — arrow keys move between the charge-limit pills, top-up switch, and power profiles; `Enter` activates; `Tab` switches panels; `Esc` closes.
 - **Right-click the bar icon** to toggle the percentage label.
 - **Translations** — reuses Omarchy's built-in `power.*` strings, so it follows the shell's selected language automatically.

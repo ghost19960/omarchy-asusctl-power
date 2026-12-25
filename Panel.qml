@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import Quickshell.Io
 import Quickshell.Services.UPower
 import qs.Commons
@@ -20,8 +21,11 @@ Panel {
   property string focusRow: "profile"
   property string chargeLimitError: ""
   property bool cursorActive: false
-  readonly property var batteryService: bar && bar.shell && typeof bar.shell.firstPartyServiceFor === "function"
-    ? bar.shell.firstPartyServiceFor("omarchy.battery") : null
+  // Third-party plugins cannot reach omarchy.battery's service object, but
+  // that service publishes its hourly usage tallies to this state file, which
+  // any plugin may read. Resolved the same way as the battery service does.
+  readonly property string usageStatePath: (Quickshell.env("XDG_STATE_HOME")
+    || (Quickshell.env("HOME") + "/.local/state")) + "/omarchy/battery/usage.json"
   readonly property bool showPercentage: setting("showPercentage", false) === true
   // With the percentage shown the button paints a text block wider than an
   // icon, so the open-panel mark takes the painted width instead of the
@@ -212,9 +216,13 @@ Panel {
     return modeLabel()
   }
 
-  // The battery history chart, rebuilt from the battery service's tallies
-  // only while the panel is open.
+  // The battery history chart, rebuilt from the battery service's state file
+  // while the panel is open.
   property var usage: Model.usageChart(null, 0)
+
+  function updateUsage(raw) {
+    usage = Model.usageChart(Model.parseUsageFile(raw), Math.floor(Date.now() / 1000))
+  }
 
   function usageDuration(seconds) {
     var minutes = Math.round(seconds / 60)
@@ -270,9 +278,10 @@ Panel {
     // sysfs does not support inotify, so poll the cap on the same 5s open-panel
     // tick that refreshes the rest of the battery data.
     chargeLimitFile.reload()
+    usageFile.reload()
     refreshBatteryInfo()
-    usage = Model.usageChart(batteryService ? batteryService.usage : null, Math.floor(Date.now() / 1000))
-    if (profiles.length === 0 && !profilesProc.running) profilesProc.running = true
+    updateUsage(usageFile.text())
+    if (!profilesProc.running) profilesProc.running = true
   }
 
   function updateBatteryInfo(raw) {
@@ -378,8 +387,6 @@ Panel {
         return
       }
 
-      if (batteryService && batteryService.activePowerProfile)
-        syncActiveProfile(batteryService.activePowerProfile)
       chargeLimitError = ""
       refresh()
       var idx = profiles.indexOf(activeProfile)
@@ -402,17 +409,6 @@ Panel {
     function onProfileChanged() { root.syncActiveProfile(root.profileName(PowerProfiles.profile)) }
   }
 
-  Connections {
-    target: root.batteryService
-    function onActivePowerProfileChanged() {
-      if (root.batteryService) root.syncActiveProfile(root.batteryService.activePowerProfile)
-    }
-    function onChargeLimitSignalsChanged() {
-      if (root.opened) root.refresh()
-      else root.refreshBatteryInfo()
-    }
-  }
-
   Process {
     id: batteryProc
     command: ["omarchy-battery-status", "--shell"]
@@ -433,15 +429,8 @@ Panel {
     onExited: function(exitCode) {
       var deferred = root.deferredProfile
       root.deferredProfile = ""
-      if (exitCode !== 0) {
-        if (root.batteryService && root.batteryService.activePowerProfile)
-          root.syncActiveProfile(root.batteryService.activePowerProfile, true)
-        if (!profilesProc.running) profilesProc.running = true
-      } else {
-        if (deferred !== "") root.syncActiveProfile(deferred, true)
-        if (root.batteryService) root.batteryService.refreshPowerProfile()
-        else if (!profilesProc.running) profilesProc.running = true
-      }
+      if (deferred !== "") root.syncActiveProfile(deferred, true)
+      if (!profilesProc.running) profilesProc.running = true
     }
   }
 
@@ -466,6 +455,15 @@ Panel {
     path: root.chargeLimitPath
     blockLoading: true
     printErrors: false
+  }
+
+  FileView {
+    id: usageFile
+    path: root.usageStatePath
+    blockLoading: true
+    printErrors: false
+    onFileChanged: reload()
+    onLoaded: root.updateUsage(text())
   }
 
   Timer { interval: 5000; running: root.opened; repeat: true; onTriggered: root.refresh() }

@@ -182,6 +182,45 @@ function moveFocus(focusRow, profileIndex, dx, dy, hasLimit, hasTopUp, profileCo
   return { focusRow: rows[rowIdx], profileIndex: pIdx, limitIndex: lIdx }
 }
 
+// The battery service publishes its hourly tallies to a state file that
+// third-party plugins can read. Validate and bound every field before it
+// reaches the chart.
+function parseUsageFile(raw) {
+  var text = String(raw === undefined || raw === null ? "" : raw)
+  if (text.length > 65536) return {}
+  var parsed
+  try {
+    parsed = JSON.parse(text)
+  } catch (e) {
+    return {}
+  }
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {}
+
+  var next = {}
+  var count = 0
+  for (var key in parsed) {
+    if (count >= 48) break
+    if (!/^\d{9,12}$/.test(key)) continue
+    var start = Number(key)
+    if (start % 3600 !== 0) continue
+    var hour = parsed[key]
+    if (!hour || typeof hour !== "object" || Array.isArray(hour)) continue
+    var entry = {}
+    if (typeof hour.level === "number" && isFinite(hour.level))
+      entry.level = Math.max(0, Math.min(100, hour.level))
+    if (typeof hour.screen === "number" && isFinite(hour.screen))
+      entry.screen = Math.max(0, Math.min(3600, hour.screen))
+    if (typeof hour.plugged === "number" && isFinite(hour.plugged))
+      entry.plugged = Math.max(0, Math.min(3600, hour.plugged))
+    if (typeof hour.used === "number" && isFinite(hour.used))
+      entry.used = Math.max(0, Math.min(100, hour.used))
+    if (Object.keys(entry).length === 0) continue
+    next[start] = entry
+    count++
+  }
+  return next
+}
+
 // The last 24 hours, oldest first, from the battery service's hourly
 // tallies. An hour with no level of its own (asleep or off) sits on the line
 // between its neighbours, marked unmeasured; `change` is the level against
@@ -243,6 +282,7 @@ if (typeof module !== "undefined") {
     formatSleepTooltip: formatSleepTooltip,
     isLowS0ix: isLowS0ix,
     moveFocus: moveFocus,
+    parseUsageFile: parseUsageFile,
     usageChart: usageChart
   }
 }

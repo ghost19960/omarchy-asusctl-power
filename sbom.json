@@ -4,12 +4,12 @@
   "serialNumber": "urn:uuid:9f5b0c2d-5a4e-4c8a-9d6f-1b7e2a3c4d50",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-25T17:00:00Z",
+    "timestamp": "2026-12-25T17:30:00Z",
     "component": {
       "type": "application",
       "bom-ref": "io.github.ghost19960.asusctl-power",
       "name": "ASUSCTL Power",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "description": "Omarchy bar power widget with ASUS hardware charge limiting via asusctl/asusd",
       "licenses": [{ "license": { "id": "MIT" } }],
       "externalReferences": [
@@ -29,32 +29,32 @@
       "type": "file",
       "bom-ref": "file:manifest.json",
       "name": "manifest.json",
-      "hashes": [{ "alg": "SHA-256", "content": "4037b24f35614f187d69598b05911fb448a8b6e9358ac65a906d47afc3a6728e" }]
+      "hashes": [{ "alg": "SHA-256", "content": "2c5ea256caa44e14bbf1ebacf183979f08f9612e2fccffc15121f90993845d6a" }]
     },
     {
       "type": "file",
       "bom-ref": "file:Model.js",
       "name": "Model.js",
-      "hashes": [{ "alg": "SHA-256", "content": "668dbe1f24bae67fc8792be0217174f8aec80b76c94918bc1a867f7cddb90deb" }]
+      "hashes": [{ "alg": "SHA-256", "content": "8b3c5585f159dfa4dc2a97c4062641026b485b1283a0e06fb19b1cfef4204d75" }]
     },
     {
       "type": "file",
       "bom-ref": "file:Panel.qml",
       "name": "Panel.qml",
-      "hashes": [{ "alg": "SHA-256", "content": "aff61adafc800abfeb4f49c9646e91ce124524e0fbc3d331a0bb4b802f88a864" }]
+      "hashes": [{ "alg": "SHA-256", "content": "b17d6599e540728ac7bcefdcc9eecf03cb29bd2ee0a3ba7a29cbc7f53cb72233" }]
     },
     {
       "type": "file",
       "bom-ref": "file:README.md",
       "name": "README.md",
-      "hashes": [{ "alg": "SHA-256", "content": "06184abe4fbacd55d1846a14adeaf3cd1abcedb145336dcaeb3c5346ac69d6a7" }]
+      "hashes": [{ "alg": "SHA-256", "content": "7cecefe7071fab7504484af6f6893847c72d33f3108659567fe6078371bf86a0" }]
     },
     {
       "type": "file",
       "bom-ref": "file:preview.png",
       "name": "preview.png",
-      "description": "Screenshot of the open ASUSCTL Power panel showing 80% charge cap, Battery saver presets, and power profiles",
-      "hashes": [{ "alg": "SHA-256", "content": "105f5ed4f5f20e551efb8ac0ad226c36aea5aa551025d2bc4bef10ef61633279" }]
+      "description": "Screenshot of the open ASUSCTL Power panel showing 80% charge cap, populated 24-hour battery history, Battery saver presets, and power profiles",
+      "hashes": [{ "alg": "SHA-256", "content": "960fd36e9b6734f533c0d5a39da5bbd9345dd4bd7b36846fe5dfd08cec01dc4e" }]
     },
     {
       "type": "file",
@@ -94,11 +94,17 @@
       "bom-ref": "runtime:omarchy-powerprofiles",
       "name": "omarchy-powerprofiles-list / omarchy-powerprofiles-set",
       "description": "Omarchy helpers listing and setting system power profiles"
+    },
+    {
+      "type": "file",
+      "bom-ref": "runtime:battery-usage-state",
+      "name": "omarchy/battery/usage.json",
+      "description": "Hourly battery usage tallies published by the built-in omarchy.battery service under XDG_STATE_HOME; read for the 24-hour history chart"
     }
   ],
   "dependencies": [
     { "ref": "io.github.ghost19960.asusctl-power", "dependsOn": ["file:manifest.json", "file:Model.js", "file:Panel.qml", "file:README.md", "file:LICENSE", "file:preview.png"] },
-    { "ref": "file:Panel.qml", "dependsOn": ["runtime:omarchy-shell", "runtime:asusctl", "runtime:sysfs-battery", "runtime:omarchy-battery-status", "runtime:omarchy-powerprofiles"] },
+    { "ref": "file:Panel.qml", "dependsOn": ["runtime:omarchy-shell", "runtime:asusctl", "runtime:sysfs-battery", "runtime:omarchy-battery-status", "runtime:omarchy-powerprofiles", "runtime:battery-usage-state"] },
     { "ref": "file:Model.js", "dependsOn": ["runtime:omarchy-shell"] }
   ]
 }
