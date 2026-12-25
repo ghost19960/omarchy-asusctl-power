@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "io.github.ghost19960.asusctl-power",
+  "name": "ASUSCTL Power",
+  "version": "1.0.0",
+  "author": "ghost19960",
+  "license": "MIT",
+  "repository": "https://github.com/ghost19960/omarchy-asusctl-power",
+  "homepage": "https://github.com/ghost19960/omarchy-asusctl-power#readme",
+  "description": "ASUS laptop battery charge limit (60/80/100%) via asusctl/asusd, one-shot 100% top-up, power profiles and battery stats for Omarchy. Tested on ASUS ExpertBook B2502CBA.",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "Panel.qml"
+  },
+  "barWidget": {
+    "displayName": "ASUSCTL Power",
+    "description": "Battery, power profile, and system stats, with an ASUS charge cap driven by asusd",
+    "category": "System",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  },
+  "omarchy": {
+    "clonedFrom": "omarchy.power"
+  }
+}

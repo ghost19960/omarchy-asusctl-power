@@ -1,0 +1,104 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:9f5b0c2d-5a4e-4c8a-9d6f-1b7e2a3c4d50",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-25T17:00:00Z",
+    "component": {
+      "type": "application",
+      "bom-ref": "io.github.ghost19960.asusctl-power",
+      "name": "ASUSCTL Power",
+      "version": "1.0.0",
+      "description": "Omarchy bar power widget with ASUS hardware charge limiting via asusctl/asusd",
+      "licenses": [{ "license": { "id": "MIT" } }],
+      "externalReferences": [
+        { "type": "website", "url": "https://github.com/ghost19960/omarchy-asusctl-power" },
+        { "type": "documentation", "url": "https://github.com/ghost19960/omarchy-asusctl-power#readme" }
+      ],
+      "properties": [
+        { "name": "omarchy:pluginId", "value": "io.github.ghost19960.asusctl-power" },
+        { "name": "omarchy:kind", "value": "bar-widget" },
+        { "name": "hardware:testedDevice", "value": "ASUS EXPERTBOOK B2502CBA_B2502CBA" }
+      ]
+    },
+    "authors": [{ "name": "ghost19960" }]
+  },
+  "components": [
+    {
+      "type": "file",
+      "bom-ref": "file:manifest.json",
+      "name": "manifest.json",
+      "hashes": [{ "alg": "SHA-256", "content": "4037b24f35614f187d69598b05911fb448a8b6e9358ac65a906d47afc3a6728e" }]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:Model.js",
+      "name": "Model.js",
+      "hashes": [{ "alg": "SHA-256", "content": "668dbe1f24bae67fc8792be0217174f8aec80b76c94918bc1a867f7cddb90deb" }]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:Panel.qml",
+      "name": "Panel.qml",
+      "hashes": [{ "alg": "SHA-256", "content": "aff61adafc800abfeb4f49c9646e91ce124524e0fbc3d331a0bb4b802f88a864" }]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:README.md",
+      "name": "README.md",
+      "hashes": [{ "alg": "SHA-256", "content": "06184abe4fbacd55d1846a14adeaf3cd1abcedb145336dcaeb3c5346ac69d6a7" }]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:preview.png",
+      "name": "preview.png",
+      "description": "Screenshot of the open ASUSCTL Power panel showing 80% charge cap, Battery saver presets, and power profiles",
+      "hashes": [{ "alg": "SHA-256", "content": "105f5ed4f5f20e551efb8ac0ad226c36aea5aa551025d2bc4bef10ef61633279" }]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:LICENSE",
+      "name": "LICENSE",
+      "hashes": [{ "alg": "SHA-256", "content": "4269570a8ce3f157673cef005242400afa110a84c8d656b89f2a51a24ca737ee" }]
+    },
+    {
+      "type": "application",
+      "bom-ref": "runtime:omarchy-shell",
+      "name": "Omarchy Shell (Quickshell)",
+      "description": "Host runtime providing qs.Commons, qs.Ui, Panel, KeyboardPanel, UPower bindings, and translation catalog",
+      "licenses": [{ "license": { "id": "MIT" } }],
+      "externalReferences": [{ "type": "website", "url": "https://github.com/omacom/omarchy" }]
+    },
+    {
+      "type": "application",
+      "bom-ref": "runtime:asusctl",
+      "name": "asusctl / asusd",
+      "description": "ASUS Linux daemon and CLI used for battery charge limit and one-shot full charge (D-Bus, no root escalation)",
+      "externalReferences": [{ "type": "website", "url": "https://asus-linux.org/" }]
+    },
+    {
+      "type": "library",
+      "bom-ref": "runtime:sysfs-battery",
+      "name": "Linux asus-nb-wmi / power_supply sysfs",
+      "description": "/sys/class/power_supply/BAT0/charge_control_end_threshold (hardware charge-control end threshold)"
+    },
+    {
+      "type": "application",
+      "bom-ref": "runtime:omarchy-battery-status",
+      "name": "omarchy-battery-status",
+      "description": "Omarchy helper providing battery readings (--shell)"
+    },
+    {
+      "type": "application",
+      "bom-ref": "runtime:omarchy-powerprofiles",
+      "name": "omarchy-powerprofiles-list / omarchy-powerprofiles-set",
+      "description": "Omarchy helpers listing and setting system power profiles"
+    }
+  ],
+  "dependencies": [
+    { "ref": "io.github.ghost19960.asusctl-power", "dependsOn": ["file:manifest.json", "file:Model.js", "file:Panel.qml", "file:README.md", "file:LICENSE", "file:preview.png"] },
+    { "ref": "file:Panel.qml", "dependsOn": ["runtime:omarchy-shell", "runtime:asusctl", "runtime:sysfs-battery", "runtime:omarchy-battery-status", "runtime:omarchy-powerprofiles"] },
+    { "ref": "file:Model.js", "dependsOn": ["runtime:omarchy-shell"] }
+  ]
+}
